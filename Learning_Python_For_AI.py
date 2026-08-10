@@ -1251,6 +1251,7 @@ df = pd.read_csv("used_car.csv")
 # plt.title("Number of Cars by Fuel Type")
 # plt.show()
 
+"""
 # Generate random data
 np.random.seed(42)
 
@@ -1267,3 +1268,6 @@ plt.title("Normal Distribution")
 plt.xlabel("value")
 plt.ylabel("Frequency")
 plt.show()
+"""
+
+# print(np.linspace(-10, 10, 501))
