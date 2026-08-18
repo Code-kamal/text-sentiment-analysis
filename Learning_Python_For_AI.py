@@ -7,6 +7,14 @@ from csv import excel_tab
 import random as rnd
 import numpy as np
 import pandas as pd
+import mglearn
+from scipy import stats
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.neighbors import KNeighborsRegressor, KNeighborsClassifier
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+from sklearn.preprocessing import LabelEncoder
+np.random.seed(42)
 
 # grades = [10, 11 , 11, 12,14, 15, 16, 17, 18, 19, 19,19, 20]
 
@@ -1271,3 +1279,335 @@ plt.show()
 """
 
 # print(np.linspace(-10, 10, 501))
+
+# generate dataset
+
+# fig, ax = plt.subplots(1, 2)
+
+# study_hours, attendance_percent, previous_score, final_score
+students = np.array([
+[2, 60, 45, 50],
+[5, 80, 70, 75],
+[1, 40, 35, 38],
+[8, 90, 88, 92],
+[4, 75, 60, 65],
+[7, 85, 80, 84],
+[3, 55, 50, 52],
+[6, 70, 72, 78]
+])
+
+# print(students.dtype, students.size, students.shape, students.ndim)
+
+# create a dataset with slicing and first three columns
+X = students[:, 0:3]
+# print(X)
+
+# create outputs set
+y = students[:, 3]
+# print(y, y.shape)
+
+rule_based_label = np.where(y >= 60, "pass", "fail")
+# print(rule_based_label)
+
+# print(len(rule_based_label[rule_based_label == "fail"]))
+# print(len(rule_based_label[rule_based_label == "pass"]))
+
+"""
+girl_dist = stats.norm(loc = 4, scale = 1.2)
+boy_dist = stats.norm(loc = 7, scale = 1.5)
+
+x = np.linspace(0, 12, 1001)
+# print(x)
+
+plt.plot(x, girl_dist.pdf(x), color = "blue", label = "p(x|girl)")
+plt.plot(x, boy_dist.pdf(x), color = "red", label = "p(x|boy)")
+plt.xlabel("tav_hormone level")
+plt.ylabel("probability density")
+plt.title("Class-conditional densities of the tav hormone")
+plt.show()
+"""
+
+avg_study_hours = np.mean(students[:,0])
+# print(avg_study_hours)
+
+min_attendance_percent = np.min(students[:,1])
+max_attendance_percent = np.max(students[:,1])
+# print(min_attendance_percent, max_attendance_percent)
+
+effort_score = students[:,0]*students[:,1]/100
+# print(effort_score)
+
+# X = np.hstack((X, effort_score.reshape(-1, 1)))
+# print(X)
+# print(X.shape)
+
+class_labels = np.where(y >= 60, "pass", "fail")
+# print(class_labels)
+# print(len(class_labels[class_labels == "pass"])/len(class_labels))
+# print(len(class_labels[class_labels == "fail"])/len(class_labels))
+
+y = y.astype(object)
+weak_mask = y < 60
+normal_mask = (y > 60) & (y < 80)
+strong_mask = y > 80
+
+y[weak_mask] = "weak"
+y[strong_mask] = "strong"
+y[normal_mask] = "normal"
+
+# print(y)
+
+# print(np.mean(students[y == "weak"]), np.mean(students[y == "strong"]), np.mean(students[y == "normal"]))
+
+X_scaled = (X - np.min(X, axis= 0)) / (np.max(X, axis=0) - np.min(X, axis=0))
+# print(X_scaled)
+
+new_student = np.array([5, 75, 68])
+
+
+new_student = (new_student - np.min(new_student)) / (np.max(new_student) - np.min(new_student))
+# print(new_student)
+
+distance = np.sqrt(np.sum(np.square(X_scaled - new_student), axis = 1))
+# print(distance)
+# print(np.linalg.norm(X_scaled - new_student, axis = 1))
+# print(X_scaled[np.argmin(distance)])
+
+new_students = np.array([
+    [2, 50, 40],
+    [6, 82, 78],
+    [4, 65, 58],
+    [8, 88, 85]
+])
+
+X_min = np.min(new_students, axis = 1).reshape(-1, 1)
+X_max = np.max(new_students, axis = 1).reshape(-1, 1)
+
+# print(X_scaled)
+new_students = (new_students - X_min) / (X_max - X_min)
+distances = np.linalg.norm(X_scaled[np.newaxis,:,:] - new_students[:,np.newaxis,:], axis = 2)
+
+# print(np.argmin(distances, axis = 1))
+
+# age, monthly_visits, avg_order_value, total_purchases
+
+customers = np.array([
+    [22, 2, 15, 1],
+    [25, 4, 20, 2],
+    [47, 10, 120, 12],
+    [52, 12, 150, 15],
+    [35, 6, 60, 6],
+    [38, 7, 70, 7],
+    [19, 1, 10, 1],
+    [60, 8, 130, 10],
+    [41, 9, 90, 9],
+    [28, 5, 35, 4],
+    [33, 6, 55, 5],
+    [55, 11, 160, 14]
+])
+
+feature_names = np.array([
+    "age",
+    "monthly_visits",
+    "avg_order_value",
+    "total_purchases"
+])
+# print(customers.dtype, customers.size, customers.shape, customers.ndim)
+result = np.column_stack((np.min(customers, axis = 0), np.max(customers, axis = 0), np.mean(customers, axis = 0), np.std(customers, axis = 0)))
+# print(np.min(customers, axis = 0))
+# result = dict(zip(feature_names.tolist(), result.tolist()))
+# print(result)
+
+customers_scaled = (customers - np.min(customers, axis = 0)) / (np.max(customers, axis = 0) - np.min(customers, axis = 0))
+# print(customers_scaled)
+
+ref_points = np.array([
+    [23,  2,  15,  1],    # low activity
+    [32,  5,  45,  4],    # normal
+    [42,  8,  85,  8],    # loyal
+    [55, 12, 150, 14]     # VIP
+])
+# print(np.linalg.norm(customers[:,np.newaxis,:] - ref_points[np.newaxis,:,:], axis = 2))
+
+distances_cluster = np.linalg.norm(customers[:,np.newaxis,:] - ref_points[np.newaxis,:,:], axis = 2)
+# print(distances_cluster)
+
+indices_cluster = np.argmin(distances_cluster, axis = 1)
+labels_cluster = feature_names[indices_cluster]
+
+cluster_means = np.array([
+    customers[labels_cluster == x_label].mean(axis = 0)
+    for x_label in feature_names
+])
+
+# print(cluster_means)
+
+outlier_customer = np.array([[30, 1, 500, 1]])
+
+customers_with_outlier = np.vstack((customers, outlier_customer))
+# print(customers)
+# print(customers_with_outlier.shape)
+
+customers_with_outlier_scaled = (customers_with_outlier - np.min(customers_with_outlier, axis = 0)) / (np.max(customers_with_outlier, axis = 0) - np.min(customers_with_outlier, axis = 0))
+# print(customers_with_outlier_scaled)
+
+centers = np.mean(customers_with_outlier_scaled, axis = 0)
+# print(centers)
+
+distances_with_outlier = np.linalg.norm(centers - customers_with_outlier_scaled, axis = 1)
+
+long_distance= np.argmax(distances_with_outlier)
+# print(long_distance)
+# print(True if outlier_customer.all() == customers_with_outlier[long_distance].all() else False)
+
+diff = np.linalg.norm(customers_scaled[np.newaxis,:,:] - customers_scaled[:, np.newaxis,:], axis = 2)
+# print(diff)
+
+# print(np.diag(diff))
+
+np.fill_diagonal(diff, np.inf)
+
+min_distances= np.argmin(diff, axis = 1)
+
+"""
+for i,min_distance in zip(range(len(customers)), min_distances):
+    print(f"Customer {i} nearest neighbor is Customer {min_distance}")
+"""
+
+dataset = pd.read_csv("student_performance_session2.csv")
+# print(dataset.shape, dataset.head(), dataset.info(), dataset.describe(), dataset.tail())
+
+target = dataset[["FinalScore"]]
+# print(target)
+
+digit_columns = pd.DataFrame()
+
+"""
+for column in dataset.columns:
+    if dataset[column].dtype != "str":
+        digit_columns[column] = dataset[column]
+"""
+
+digit_columns = dataset.select_dtypes(include = "number")
+# print(digit_columns.columns)
+
+correlation = digit_columns.corr()["FinalScore"].sort_values(ascending = False)
+# print(correlation)
+
+correlation = correlation.iloc[1:]
+# print(correlation)
+
+# plt.scatter(correlation.index, correlation.values)
+# plt.show()
+
+feature = dataset[["StudyHours"]]
+# print(feature)
+
+# X_train, X_test, y_train, y_test = train_test_split(feature, target, test_size = 0.2, random_state = 42)
+# print(X_train)
+
+# plt.scatter(feature, target, color = "red")
+
+# model = LinearRegression()
+# model.fit(X_train, y_train)
+# print(model.coef_)
+# print(model.intercept_)
+
+# y_pred = model.predict(X_test)
+
+# mae = mean_absolute_error(y_test, y_pred)
+# mse = mean_squared_error(y_test, y_pred)
+# rmse = np.sqrt(mse)
+# r2 = r2_score(y_test, y_pred)
+
+# print(mae, mse, rmse, r2)
+
+"""
+plt.plot(X_train,model.coef_ * X_train + model.intercept_)
+plt.scatter(feature, target, color = "red")
+plt.show()
+"""
+
+pred_score = (48+54+57)/3
+# print(pred_score)
+
+# knr = KNeighborsRegressor(n_neighbors = 20)
+# knr.fit(X_train, y_train)
+# y_pred_kn = knr.predict(X_test)
+# print(y_pred_kn)
+
+# print(mean_absolute_error(y_test, y_pred_kn), mean_squared_error(y_test, y_pred_kn), r2_score(y_test, y_pred_kn), np.sqrt(mean_squared_error(y_test, y_pred_kn)))
+# encoder = LabelEncoder()
+# dataset["Passed"] = encoder.fit_transform(dataset["Passed"])
+# print(dataset["Passed"])
+
+# X_train_1, X_test_1, y_train_1, y_test_1 = train_test_split(dataset[["StudyHours"]], dataset[["Passed"]], test_size = 0.2, random_state = 42)
+
+# lr = LogisticRegression()
+# lr.fit(X_train_1, y_train_1)
+# y_pred_lr = lr.predict(X_test_1)
+
+# print(lr.score(y_pred_lr, y_test_1))
+
+girl_dist = stats.norm(4, 1.2)
+boy_dist = stats.norm(7, 1.5)
+
+n = 5000
+n_girls = int(0.7*n)
+n_boys = n - n_girls
+
+X_girls = girl_dist.rvs(n_girls)
+X_boys = boy_dist.rvs(n_boys)
+
+X = np.concatenate([X_girls, X_boys]).reshape(-1,1)
+
+y = np.concatenate([np.zeros(n_girls),
+                    np.ones(n_boys)])
+
+idx = np.random.permutation(n)
+X = X[idx]
+y = y[idx]
+
+"""
+plt.plot(x, girl_dist.pdf(x), label = "Girl Distribution", color = "blue")
+plt.plot(x, boy_dist.pdf(x), label = "Boy Distribution", color = "red")
+plt.legend()
+plt.show()
+"""
+
+"""
+plt.hist(X_girls, bins = 30, alpha= 0.6, label = "Girl")
+plt.hist(X_boys, bins = 30, alpha = 0.6, label = "Boys")
+plt.legend()
+plt.show()
+"""
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size = 0.2, random_state = 42, stratify=y)
+
+knn = KNeighborsClassifier(n_neighbors = 15)
+knn.fit(X_train, y_train)
+knn_pred = knn.predict(X_test)
+# print(knn.score(X_test, y_test))
+
+np.random.seed(0)
+n = 100
+roast_time = np.random.uniform(8, 18, n)
+weight_loss = 2.0 + 0.9 * roast_time + np.random.normal(0, 1.5, n)
+
+"""
+plt.scatter(roast_time, weight_loss)
+plt.show()
+"""
+
+linear_model = LinearRegression()
+linear_model.fit(roast_time.reshape(-1, 1), weight_loss)
+
+"""
+print(linear_model.coef_)
+print(linear_model.intercept_)
+plt.scatter(roast_time, weight_loss)
+plt.plot(roast_time, linear_model.predict(roast_time.reshape(-1, 1)), label = "Linear Regression")
+# plt.legend()
+# plt.show()
+"""
+
