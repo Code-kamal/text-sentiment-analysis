@@ -9,11 +9,14 @@ import numpy as np
 import pandas as pd
 import mglearn
 from scipy import stats
+from sklearn.inspection import DecisionBoundaryDisplay
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.neighbors import KNeighborsRegressor, KNeighborsClassifier
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from sklearn.preprocessing import LabelEncoder
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score, confusion_matrix
+from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.datasets import make_moons, make_blobs, fetch_california_housing, load_wine
 np.random.seed(42)
 
 # grades = [10, 11 , 11, 12,14, 15, 16, 17, 18, 19, 19,19, 20]
@@ -1610,4 +1613,193 @@ plt.plot(roast_time, linear_model.predict(roast_time.reshape(-1, 1)), label = "L
 # plt.legend()
 # plt.show()
 """
+
+number_of_samples= 80
+x = np.linspace(0, 20, number_of_samples).reshape(-1, 1)
+y = 7*x - 10 + np.random.normal(0, 8, number_of_samples).reshape(-1, 1)
+
+a_linear_model = LinearRegression()
+a_linear_model.fit(x, y)
+
+a_dataset = pd.read_csv("diabetes_prediction_dataset1.csv")
+X_diabetes = a_dataset[["blood_glucose_level", "age"]]
+y_diabetes = a_dataset[["bmi"]]
+
+another_linear_model = LinearRegression()
+another_linear_model.fit(X_diabetes, y_diabetes)
+
+# print(r2_score(y_diabetes, another_linear_model.predict(X_diabetes)))
+
+def sigmoid(x:np.ndarray):
+    return 1 / (1 + np.exp(-x))
+
+z = np.array([-10, -3, 0, 3, 10])
+result_1 = sigmoid(z)
+# print(result_1)
+
+result_1[result_1 > 0.3] = 1
+result_1[result_1 < 0.3] = 0
+
+# print(result_1)
+
+def softmax(x):
+    exp_x = np.exp(x - np.max(x))
+    return exp_x / np.sum(exp_x)
+
+z_1 = np.array([0.2, 0.2, 0.2, 0.2])
+# print(softmax(z))
+
+X_dataset = a_dataset[["HbA1c_level", "bmi", "blood_glucose_level"]]
+y_dataset = a_dataset["diabetes"]
+
+x_tr, x_te, y_tr, y_te = train_test_split(X_dataset, y_dataset, test_size = 0.2, stratify= y_dataset)
+
+scaler = StandardScaler()
+
+x_tr_s = scaler.fit_transform(x_tr)
+x_te_s = scaler.transform(x_te)
+
+a_lr_model = LogisticRegression()
+a_lr_model.fit(x_tr_s, y_tr)
+pred_lr = a_lr_model.predict(x_te_s)
+# print(type(y_te))
+# print(a_lr_model.score(x_te_s, y_te))
+
+# print(confusion_matrix(y_te, pred_lr))
+
+def cross_entropy_loss(p, y):
+    return -(y * np.log(p) + (1 - y) * np.log(1 - p))
+
+# print(cross_entropy_loss(0.1, 0))
+# print(cross_entropy_loss(0.8, 0))
+
+dt_model_1 = DecisionTreeClassifier(criterion="gini", max_depth=5)
+dt_model_1.fit(x_tr_s, y_tr)
+# print(dt_model_1.score(x_te_s, y_te))
+
+dt_model_2 = DecisionTreeClassifier(criterion="entropy", max_depth=5)
+dt_model_2.fit(x_tr_s, y_tr)
+# print(dt_model_2.score(x_te_s, y_te))
+
+n_samples = 200
+Xc = np.random.uniform(-3, 3, (n_samples, 2))
+
+yc = np.array([0]*200)
+mask = Xc[:,0]**2 + Xc[:,1]**2 < 4
+
+yc[mask] = 1
+# print(yc)
+
+dt_model_3 = DecisionTreeClassifier(criterion="entropy", max_depth=5)
+dt_model_3.fit(Xc, yc)
+# print(dt_model_3.predict(Xc))
+
+DecisionBoundaryDisplay.from_estimator(dt_model_3, Xc)
+
+"""
+plt.scatter(Xc[:,0], Xc[:,1], c = yc, edgecolors = "k")
+plt.show()
+"""
+
+another_lr_model = LogisticRegression()
+another_lr_model.fit(Xc, yc)
+
+# print(another_lr_model.score(Xc, yc))
+
+sk_X, sk_y = make_moons(n_samples = 300, noise= 0.25, random_state = 7)
+
+"""
+plt.scatter(sk_X[:,0], sk_X[:,1], c = sk_y, edgecolors = "k")
+plt.show()
+"""
+
+"""
+for min_sample_leaf in [1, 5, 20, 50]:
+    model = DecisionTreeClassifier(min_samples_leaf = min_sample_leaf)
+    model.fit(sk_X, sk_y)
+    print(model.score(sk_X, sk_y))
+"""
+
+"""
+for depth in range(1, 11):
+    model = DecisionTreeClassifier(max_depth = depth)
+    model.fit(x_tr_s, y_tr)
+    print(model.score(x_te, y_te))
+"""
+
+x_blobs, y_blobs= make_blobs(n_samples = 400, centers=4, random_state=7, cluster_std=1.8)
+"""
+plt.scatter(x_blobs[:,0], x_blobs[:,1], c = y_blobs, edgecolors = "k")
+plt.show()
+"""
+"""
+plt.scatter(x_blobs[:,0], x_blobs[:,1], color= "gray")
+plt.show()
+"""
+
+housing = fetch_california_housing(as_frame = True)
+housing_df = housing.frame
+
+x_df = housing_df[["MedInc"]]
+y_df = housing_df["MedHouseVal"]
+
+x_df_train, x_df_test, y_df_train, y_df_test = train_test_split(
+    x_df, y_df, test_size = 0.3
+)
+"""
+plt.scatter(x_df, y_df)
+plt.show()
+"""
+
+house_model = LinearRegression()
+house_model.fit(x_df_train, y_df_train)
+a_r2 = r2_score(y_df_test, house_model.predict(x_df_test))
+
+# print(a_r2)
+
+x_df_1 = housing_df[["MedInc", "HouseAge", "AveRooms"]]
+y_df_1 = housing_df["MedHouseVal"]
+
+x_df_1_train, x_df_1_test, y_df_1_train, y_df_1_test = train_test_split(
+    x_df_1, y_df_1, test_size = 0.3
+)
+
+house_model_1 = LinearRegression()
+house_model_1.fit(x_df_1_train, y_df_1_train)
+# print(house_model_1.score(x_df_1_test, y_df_1_test))
+
+normal_distribution_1 = stats.norm(loc= 1000, scale = 15)
+normal_distribution_2 = stats.norm(loc= 940, scale= 25)
+
+line = np.linspace(850, 1050, 1000)
+
+"""
+plt.figure(figsize = (10, 10))
+plt.plot(line, normal_distribution_1.pdf(line), label = "Normal1")
+plt.plot(line, normal_distribution_2.pdf(line), label = "Normal2")
+plt.legend()
+plt.show()
+"""
+
+# print(normal_distribution_1.pdf(970) * 0.92)
+# print(normal_distribution_2.pdf(970) * 0.08)
+
+wine_dataset = load_wine()
+# print(wine_dataset["data"])
+
+x_wine_dataset, y_wine_dataset = load_wine(return_X_y = True)
+
+
+x_tr_wine_dataset, x_te_wine_dataset, y_tr_wine_dataset, y_te_wine_dataset = train_test_split(
+    x_wine_dataset, y_wine_dataset, test_size = 0.3, stratify = y_wine_dataset
+)
+
+x_tr_s_wine_dataset = scaler.fit_transform(x_tr_wine_dataset)
+x_te_s_wine_dataset = scaler.transform(x_te_wine_dataset)
+
+knn_model = KNeighborsClassifier(n_neighbors = 5)
+knn_model.fit(x_tr_s_wine_dataset, y_tr_wine_dataset)
+
+score = knn_model.score(x_te_s_wine_dataset, y_te_wine_dataset)
+# print(score)
 
