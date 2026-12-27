@@ -2,12 +2,14 @@
 
 # import libraries or packages you need
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 rng = np.random.default_rng(42)
 
 """
+# Linear Regression from scratch
 X = np.array([
     [50,  1, 20, 10],
     [60,  2, 15,  8],
@@ -69,7 +71,32 @@ print(weights)
 
 plt.plot(losses)
 plt.show()
+"""
 
+"""
+# project number one
+dataset = pd.read_csv("student_performance_session2.csv")
+# print(dataset.shape, dataset.head(), dataset.info(), dataset.describe(), dataset.tail())
+
+target = dataset[["FinalScore"]]
+# print(target)
+
+feature = dataset[["StudyHours"]]
+# print(feature)
+
+X_train, X_test, y_train, y_test = train_test_split(feature, target, test_size = 0.2, random_state = 42)
+# print(X_train)
+
+# plt.scatter(feature, target, color = "red")
+# plt.show()
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+# print(model.coef_)
+# print(model.intercept_)
+plt.plot(X_train,model.coef_ * X_train + model.intercept_)
+plt.scatter(feature, target, color = "red")
+plt.show()
 """
 
 # create the original function with noises
