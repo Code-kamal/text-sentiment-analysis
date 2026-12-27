@@ -7,6 +7,71 @@ from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
 rng = np.random.default_rng(42)
 
+"""
+X = np.array([
+    [50,  1, 20, 10],
+    [60,  2, 15,  8],
+    [70,  2, 10,  7],
+    [80,  3, 12,  6],
+    [90,  3,  8,  5],
+    [100, 3,  5,  4],
+    [110, 4,  7,  4],
+    [120, 4,  5,  3],
+    [130, 4,  3,  3],
+    [140, 5,  4,  2],
+    [150, 5,  2,  2],
+    [160, 5,  1,  1]
+])
+
+y = np.array([
+    120,
+    145,
+    165,
+    185,
+    215,
+    240,
+    265,
+    290,
+    320,
+    350,
+    380,
+    420
+])
+
+# create random weights
+weights = np.random.rand(X.shape[1]+1)
+# print(weights, weights.shape)
+
+# normalization
+X = (X - X.mean(axis=0)) / X.std(axis=0)
+
+# add bias term
+X = np.column_stack((np.ones(len(X)).reshape(-1, 1), X))
+
+learning_rate = 0.01
+size = len(X)
+losses = []
+
+
+for i in range(1000):
+    predications = X @ weights
+
+    loss = np.mean((predications - y)**2)
+    losses.append(loss)
+
+    gradians = (2 * X.T @ (predications - y)) / size
+    weights -= learning_rate * gradians
+
+    if i % 100 == 0:
+        print(loss)
+
+print(weights)
+
+plt.plot(losses)
+plt.show()
+
+"""
+
 # create the original function with noises
 x = np.linspace(-3,3,100)
 y = np.sin(4*x) + x + rng.uniform(size= len(x))
@@ -30,10 +95,3 @@ new_x_test = np.concatenate((x_test, np.sin(4*x_test)), axis = 1)
 
 regressor.fit(new_x_train, y_train)
 print(regressor.score(new_x_test, y_test))
-
-from sklearn.datasets import load_boston
-data = load_boston()
-print(data)
-
-
-
