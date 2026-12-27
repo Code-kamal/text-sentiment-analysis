@@ -99,6 +99,31 @@ plt.scatter(feature, target, color = "red")
 plt.show()
 """
 
+# project number two
+"""
+n = 100
+roast_time = np.random.uniform(8, 18, n)
+weight_loss = 2.0 + 0.9 * roast_time + np.random.normal(0, 1.5, n)
+
+
+plt.scatter(roast_time, weight_loss)
+plt.show()
+
+
+linear_model = LinearRegression()
+linear_model.fit(roast_time.reshape(-1, 1), weight_loss)
+
+
+print(linear_model.coef_)
+print(linear_model.intercept_)
+plt.scatter(roast_time, weight_loss)
+plt.plot(roast_time, linear_model.predict(roast_time.reshape(-1, 1)), label = "Linear Regression")
+plt.legend()
+plt.show()
+"""
+
+
+"""
 # create the original function with noises
 x = np.linspace(-3,3,100)
 y = np.sin(4*x) + x + rng.uniform(size= len(x))
@@ -122,3 +147,4 @@ new_x_test = np.concatenate((x_test, np.sin(4*x_test)), axis = 1)
 
 regressor.fit(new_x_train, y_train)
 print(regressor.score(new_x_test, y_test))
+"""
