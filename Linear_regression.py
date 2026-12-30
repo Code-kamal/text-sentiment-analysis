@@ -1,6 +1,7 @@
 # Linear regression project
 
 # import libraries or packages you need
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
@@ -190,7 +191,65 @@ house_model_1.fit(x_df_1_train, y_df_1_train)
 # print(house_model_1.score(x_df_1_test, y_df_1_test))
 """
 
+# Project number six
+"""
+house_data = pd.DataFrame({
+"Area": [ 60,65,70,75,80,85,90,95,100,105,110,115,120,125,
+130,135,140,145,150,155,160,165,170,175,180,185, 190,195,200,205,210,215,220,225,230,235,240,245,
+250,255,260,265,270,275,280,285,290,295 ],
+"Bedrooms": [ 1,1,2,2,2,2,2,3,3,3,3,3,3,3, 4,4,4,4,4,4,4,4,4,5,5,5, 5,5,5,5,5,5,6,6,6,6,6,6, 6,6,7,7,7,7,7,7,7,7 ],
+"Age": [ 30,28,26,24,22,20,18,17,16,15,14,13,12,11, 10,9,8,8,7,7,6,6,5,5,4,4, 3,3,2,2,2,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1 ],
+"Price": [ 130,145,158,170,185,198,210,228,245,258,270,285,300,315,
+328,340,355,365,375,392,400,410,425,438,450,462, 475,488,500,515,528,540,555,568,580,595,610,625,
+640,652,665,680,695,708,720,735,750,765 ]
+})
 
+house_data = house_data.sample(frac = 1, random_state = 42).reset_index(drop = True)
+X_house_data = house_data.drop(columns = ["Price"])
+y_house_data = house_data["Price"]
+# print(X_house_data, y_house_data)
+# print(house_data)
+
+x_dataset_tr, x_dataset_te, y_dataset_tr, y_dataset_te = train_test_split(
+    X_house_data, y_house_data, test_size = 0.2, random_state = 42
+)
+
+linear_regression_model = LinearRegression()
+linear_regression_model.fit(x_dataset_tr, y_dataset_tr)
+predicted_price = linear_regression_model.predict(x_dataset_te)
+# print(predicted_price, y_dataset_te)
+
+compare_matrix = np.array(predicted_price)
+compare_matrix = np.vstack((compare_matrix, y_dataset_te)).T
+
+# print(compare_matrix)
+
+a_point = pd.DataFrame(
+    [[140, 4, 5]],
+    columns = ["Area", "Bedrooms", "Age"]
+)
+
+a_prediction = linear_regression_model.predict(a_point)
+# print(a_prediction)
+idx = np.argsort(y_dataset_te)
+
+a_mae = mean_absolute_error(compare_matrix[1], compare_matrix[0])
+a_mse = mean_squared_error(compare_matrix[1], compare_matrix[0])
+a_r2_1 = r2_score(compare_matrix[1], compare_matrix[0])
+
+# print(a_mae)
+# print(a_mse)
+# print(a_r2_1)
+
+y_dataset_te = np.array(y_dataset_te)[idx]
+
+plt.plot(y_dataset_te)
+plt.plot(predicted_price[idx])
+plt.show()
+"""
+
+# Project number seven
 """
 # create the original function with noises
 x = np.linspace(-3,3,100)
