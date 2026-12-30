@@ -122,6 +122,43 @@ plt.legend()
 plt.show()
 """
 
+# Project number Three
+"""
+number_of_samples= 80
+x = np.linspace(0, 20, number_of_samples).reshape(-1, 1)
+y = 7*x - 10 + np.random.normal(0, 8, number_of_samples).reshape(-1, 1)
+
+a_linear_model = LinearRegression()
+a_linear_model.fit(x, y)
+# print(a_linear_model.coef_)
+# print(a_linear_model.intercept_)
+# print(a_linear_model.predict([[3.25]]))
+
+plt.scatter(x, y)
+plt.plot(x, a_linear_model.predict(x), label = "Linear Regression")
+plt.legend()
+plt.show()
+"""
+
+# Project number four
+"""
+a_dataset = pd.read_csv("diabetes_prediction_dataset1.csv")
+X_diabetes = a_dataset[["blood_glucose_level", "age"]]
+y_diabetes = a_dataset[["bmi"]]
+# print(X_diabetes.iloc[:, 1])
+
+another_linear_model = LinearRegression()
+another_linear_model.fit(X_diabetes, y_diabetes)
+# print(y_diabetes.shape, X_diabetes.shape)
+
+fig = plt.figure()
+ax = fig.add_subplot(111, projection="3d")
+ax.scatter(X_diabetes.iloc[:, 1], X_diabetes.iloc[:, 0], y_diabetes['bmi'], label = "Diabetes")
+plt.show()
+
+# print(r2_score(y_diabetes, another_linear_model.predict(X_diabetes)))
+"""
+
 
 """
 # create the original function with noises
