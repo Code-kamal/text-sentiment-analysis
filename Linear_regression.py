@@ -159,6 +159,37 @@ plt.show()
 # print(r2_score(y_diabetes, another_linear_model.predict(X_diabetes)))
 """
 
+# Project number five
+"""
+from sklearn.datasets import fetch_california_housing
+housing = fetch_california_housing(as_frame = True)
+housing_df = housing.frame
+
+x_df = housing_df[["MedInc"]]
+y_df = housing_df["MedHouseVal"]
+
+x_df_train, x_df_test, y_df_train, y_df_test = train_test_split(
+    x_df, y_df, test_size = 0.3
+)
+
+house_model = LinearRegression()
+house_model.fit(x_df_train, y_df_train)
+a_r2 = r2_score(y_df_test, house_model.predict(x_df_test))
+
+# print(a_r2)
+
+x_df_1 = housing_df[["MedInc", "HouseAge", "AveRooms"]]
+y_df_1 = housing_df["MedHouseVal"]
+
+x_df_1_train, x_df_1_test, y_df_1_train, y_df_1_test = train_test_split(
+    x_df_1, y_df_1, test_size = 0.3
+)
+
+house_model_1 = LinearRegression()
+house_model_1.fit(x_df_1_train, y_df_1_train)
+# print(house_model_1.score(x_df_1_test, y_df_1_test))
+"""
+
 
 """
 # create the original function with noises
